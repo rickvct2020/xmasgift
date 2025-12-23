@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Dance</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: url('backgroundcad.png') no-repeat center center fixed;
+            background-size: cover;
+            perspective: 1000px;
+        }
+
+        #dance-floor {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* The Dancers */
+        .couple-container {
+            position: absolute;
+            display: flex;
+            gap: -15px; /* Adjust this to make them even closer or further */
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            z-index: 10;
+            transition: left 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                        top 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            left: 50%;
+            top: 50%;
+        }
+
+        .dancer {
+            transition: transform 0.6s ease-in-out;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dancer img {
+            height: 120px; 
+            width: auto;
+            pointer-events: none;
+        }
+
+        .swapped { flex-direction: row-reverse; }
+        .spinning-horizontal { transform: rotateY(360deg); }
+
+        /* The Maple Leaf Link */
+        .maple-link {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            font-size: 40px;
+            text-decoration: none;
+            transition: transform 0.3s ease;
+            z-index: 20;
+        }
+
+        .maple-link:hover {
+            transform: scale(1.2) rotate(15deg);
+        }
+    </style>
+</head>
+<body>
+
+<div id="dance-floor">
+    <div class="couple-container" id="couple">
+        <div class="dancer" id="p1">
+            <img src="womandance.png" alt="Woman Dancing">
+        </div>
+        <div class="dancer" id="p2">
+            <img src="mandance.png" alt="Man Dancing">
+        </div>
+    </div>
+</div>
+
+<a href="https://www.darkfield.live/toronto" class="maple-link" target="_blank">
+    🍁
+</a>
+
+<script>
+    const couple = document.getElementById('couple');
+    const floor = document.getElementById('dance-floor');
+    const p1 = document.getElementById('p1');
+    const p2 = document.getElementById('p2');
+
+    let moveInterval = null;
+
+    // Movement Logic (Instant first step + 3 follow-ups)
+    floor.addEventListener('click', (e) => {
+        if (e.target.closest('#couple') || e.target.closest('.maple-link')) return;
+
+        clearInterval(moveInterval);
+
+        const targetX = e.clientX;
+        const targetY = e.clientY;
+        const startX = couple.offsetLeft;
+        const startY = couple.offsetTop;
+        
+        let stepCount = 0;
+        const totalSteps = 4;
+
+        const takeStep = () => {
+            stepCount++;
+            const progress = stepCount / totalSteps;
+            const nextX = startX + (targetX - startX) * progress;
+            const nextY = startY + (targetY - startY) * progress;
+
+            couple.style.left = `${nextX}px`;
+            couple.style.top = `${nextY}px`;
+
+            if (stepCount >= totalSteps) clearInterval(moveInterval);
+        };
+
+        takeStep(); 
+        moveInterval = setInterval(takeStep, 500); 
+    });
+
+    // Individual Spin
+    function spinDancer(element) {
+        element.classList.add('spinning-horizontal');
+        setTimeout(() => element.classList.remove('spinning-horizontal'), 600);
+    }
+
+    p1.addEventListener('click', (e) => {
+        e.stopPropagation();
+        spinDancer(p1);
+    });
+
+    p2.addEventListener('click', (e) => {
+        e.stopPropagation();
+        spinDancer(p2);
+    });
+
+    // Container/Swap Logic
+    couple.addEventListener('click', (e) => {
+        if (e.target.closest('.dancer')) return;
+        spinDancer(p1);
+        spinDancer(p2);
+        setTimeout(() => couple.classList.toggle('swapped'), 300);
+    });
+</script>
+
+</body>
+</html>
